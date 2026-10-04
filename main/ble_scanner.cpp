@@ -13,8 +13,12 @@
 
 static const char* TAG_BLE = "BLE_SCANNER";
 
-// !!! SET YOUR SHELLY BUTTON MAC ADDRESS HERE !!!
-static const char* TARGET_MAC = "f8:44:77:42:ef:88"; 
+// !!! TRAGEN SIE HIER IHRE ZIEL-MAC-ADRESSEN EIN !!!
+static const char* TARGET_MACS[] = {
+    "f8:44:77:42:ef:88",
+    "10:00:3b:b1:3b:e2"
+};
+static const int TARGET_MACS_COUNT = sizeof(TARGET_MACS) / sizeof(TARGET_MACS[0]);
 
 static uint32_t last_detection_time = 0;
 static const uint32_t BURST_COOLDOWN_MS = 2500; 
@@ -26,7 +30,36 @@ static int ble_gap_event_cb(struct ble_gap_event *event, void *arg) {
                 event->disc.addr.val[5], event->disc.addr.val[4], event->disc.addr.val[3], 
                 event->disc.addr.val[2], event->disc.addr.val[1], event->disc.addr.val[0]);
 
-        if (strcmp(addr_str, TARGET_MAC) == 0) {
+        // --- TEMPORÄRER DEBUG-MODUS: Zeige JEDES gefundene BLE-Paket ---
+        // Prüfe, ob es Service Data mit BTHome UUID (0xFCD2) enthält
+        const uint8_t* data = event->disc.data;
+        int len = event->disc.length_data;
+        int i = 0;
+        while (i < len) {
+            uint8_t ad_len = data[i];
+            if (ad_len == 0 || i + ad_len >= len) break;
+            uint8_t ad_type = data[i + 1];
+            
+            if (ad_type == 0x16 && ad_len >= 4) {
+                uint16_t uuid = data[i + 2] | (data[i + 3] << 8);
+                if (uuid == 0xFCD2) {
+                    // WICHTIG: Hier sehen wir die EXAKTE MAC des Senders im Log!
+                   ESP_LOGW(TAG_BLE, "BTHome Paket empfangen von MAC: %s", addr_str);
+                }
+            }
+            i += ad_len + 1;
+        }
+  
+        // Prüfen, ob die gefundene MAC-Adresse in unserer Liste enthalten ist
+        bool is_target = false;
+        for (int m = 0; m < TARGET_MACS_COUNT; m++) {
+            if (strcasecmp(addr_str, TARGET_MACS[m]) == 0) {
+                is_target = true;
+                break;
+            }
+        }
+
+        if (is_target) {
             uint32_t current_time = xTaskGetTickCount() * portTICK_PERIOD_MS;
 
             // Only process if the burst cooldown has passed
