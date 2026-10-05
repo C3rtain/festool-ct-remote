@@ -14,7 +14,9 @@ enum CtrlEvent {
     EV_CLICK_DOUBLE,
     EV_CLICK_TRIPLE,
     EV_CLICK_LONG,
-    EV_PLAIN_ADV_EVENT
+    EV_PLAIN_ADV_EVENT,
+    EV_TOOL_ON,
+    EV_TOOL_OFF
 };
 
 enum HwCommand {

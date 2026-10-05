@@ -32,8 +32,8 @@
     "--query-driver=**",
     "--compile-commands-dir=c:\\repos\\vacum-remote-trigger-rx\\FestoolRemote\\build"
   ],
-  "idf.flashType": "JTAG",
+  "idf.flashType": "UART",
   "files.autoSave": "afterDelay",
-  "idf.port": "/dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_10:00:3B:B1:3B:E0-if00",
-  "idf.monitorPort": "/dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_10:00:3B:B1:3B:E0-if00"
+  "idf.port": "/dev/ttyACM1",
+  "idf.monitorPort": "/dev/ttyACM1"
 }

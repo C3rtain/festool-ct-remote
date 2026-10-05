@@ -11,8 +11,8 @@ static const char* TAG_HW = "HARDWARE";
 
 // --- CONFIGURATION ---
 #define FESTOOL_TX_PIN 4
-#define HALF_BIT_US 500       // Timing beibehalten
-// ANGEPASST: 250ms Delay + ~8ms Sendezeit = ~258ms Gesamtpause (wie bei tjob)
+#define HALF_BIT_US 500   
+
 #define INTER_MSG_DELAY_ON_1_MS 284
 #define INTER_MSG_DELAY_ON_2_MS 387 
 
@@ -21,7 +21,6 @@ static const char* TAG_HW = "HARDWARE";
 #define INTER_MSG_DELAY_OFF_3_MS 689 
 
 
-// Auf false belassen, da wir die Invertierung nun direkt über die RMT-Hardware (siehe unten) machen
 static const bool INVERT_MANCHESTER = false; 
 
 static rmt_channel_handle_t tx_channel = NULL;
@@ -34,19 +33,16 @@ void send_sequence(uint32_t data, uint8_t bit_len) {
     int symbol_idx = 0;
     
     // 1. SYNC-PULS (Break + MAB)
-    // Kabel: 2050 µs LOW, dann nur 500 µs HIGH (verschmilzt mit dem Startbit!)
-    // Code invertiert: 1 dann 0
     items[symbol_idx].duration0 = 2050;
     items[symbol_idx].level0 = 1; 
-    
-    items[symbol_idx].duration1 = 500; // GEÄNDERT: MAB ist nur 500 µs lang
+    // MAB
+    items[symbol_idx].duration1 = 500; 
     items[symbol_idx].level1 = 0; 
     
     symbol_idx++;
 
     // 2. STARTBIT (Manchester '0')
-    // Kabel: HIGH dann LOW (erste Hälfte addiert sich zum MAB auf 1000 µs HIGH)
-    // Code invertiert: 0 dann 1
+
     items[symbol_idx].duration0 = HALF_BIT_US;
     items[symbol_idx].level0 = 0;
     
@@ -55,17 +51,14 @@ void send_sequence(uint32_t data, uint8_t bit_len) {
     
     symbol_idx++;
 
-    // 3. DATENBITS (LSB first)
+    // 3. DATA(LSB first)
     for (int i = 0; i < bit_len; i++) {
         bool bit = (data >> i) & 0x01;
         
         if (INVERT_MANCHESTER) bit = !bit;
-        
-        // Kabel '1' -> LOW dann HIGH (Code: 1 dann 0)
-        // Kabel '0' -> HIGH dann LOW (Code: 0 dann 1)
         items[symbol_idx].duration0 = HALF_BIT_US;
         items[symbol_idx].level0 = bit ? 1 : 0; 
-        
+    
         items[symbol_idx].duration1 = HALF_BIT_US;
         items[symbol_idx].level1 = bit ? 0 : 1; 
         
@@ -73,8 +66,7 @@ void send_sequence(uint32_t data, uint8_t bit_len) {
     }
 
     // 4. STOP-SEQUENZ (End-of-Frame)
-    // Kabel: 2050 µs LOW, danach Idle (HIGH)
-    // Code invertiert: 1 dann 0
+
     items[symbol_idx].duration0 = 2050;
     items[symbol_idx].level0 = 1; 
     
@@ -96,10 +88,6 @@ void task_hardware(void *pvParameters) {
     tx_chan_config.resolution_hz = 1000000; // 1MHz -> 1 Tick = 1 microsecond
     tx_chan_config.mem_block_symbols = 64;
     tx_chan_config.trans_queue_depth = 4;
-    
-    // NEU: Hardware-Invertierung aktivieren! 
-    // Dadurch wird das Signal im Ruhemodus auf HIGH (Pull-Up) gezogen 
-    // und die gesendeten Pegel werden spiegelverkehrt (genau wie bei tjob) ausgegeben.
     tx_chan_config.flags.invert_out = 1; 
 
     ESP_ERROR_CHECK(rmt_new_tx_channel(&tx_chan_config, &tx_channel));

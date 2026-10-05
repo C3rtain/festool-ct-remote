@@ -14,5 +14,11 @@
 			]
 		}
 	},
-	"runArgs": ["--privileged"]
+	"mounts": [
+        "source=/dev/bus/usb,target=/dev/bus/usb,type=bind"
+    ],
+    "runArgs": [
+        "--device=/dev/ttyACM1",
+        "--device-cgroup-rule=c 189:* rmw"
+    ]
 }
