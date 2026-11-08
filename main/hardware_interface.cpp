@@ -26,7 +26,7 @@ static const bool INVERT_MANCHESTER = false;
 static rmt_channel_handle_t tx_channel = NULL;
 static rmt_encoder_handle_t copy_encoder = NULL;
 
-void send_sequence(uint32_t data, uint8_t bit_len) {
+void send_sequence(uint32_t data, uint8_t bit_len, bool add_end_sequence) {
     if (bit_len > 30) return; 
     
     rmt_symbol_word_t items[36]; 
@@ -65,15 +65,17 @@ void send_sequence(uint32_t data, uint8_t bit_len) {
         symbol_idx++;
     }
 
-    // 4. STOP-SEQUENZ (End-of-Frame)
-
-    items[symbol_idx].duration0 = 2050;
-    items[symbol_idx].level0 = 1; 
-    
-    items[symbol_idx].duration1 = 1000; 
-    items[symbol_idx].level1 = 0; 
-    
-    symbol_idx++;
+    if (add_end_sequence) {
+        // Hält die Leitung explizit auf HIGH (0 im invertierten Code)
+      
+        items[symbol_idx].duration0 = 2050;
+        items[symbol_idx].level0 = 1; 
+        
+        items[symbol_idx].duration1 = 1000; 
+        items[symbol_idx].level1 = 0; 
+        
+        symbol_idx++;
+    }
 
     rmt_transmit_config_t tx_config = {};
     
@@ -104,27 +106,29 @@ void task_hardware(void *pvParameters) {
             switch (incoming_cmd) {
                 case CMD_SEND_INIT:
                     ESP_LOGI(TAG_HW, "Sending INIT sequence (47)...");
-                    send_sequence(0x47, 7);
+                    send_sequence(0x47, 7,true);
                     break;
                     
                 case CMD_SEND_ON:
                     ESP_LOGI(TAG_HW, "Sending ON sequences...");
-                    send_sequence(0x0117, 16);
+                    send_sequence(0x0117, 16,true);
                     vTaskDelay(pdMS_TO_TICKS(INTER_MSG_DELAY_ON_1_MS));
-                    send_sequence(0xFF23, 16);
+                    send_sequence(0xFF23, 16,true);
                     vTaskDelay(pdMS_TO_TICKS(INTER_MSG_DELAY_ON_2_MS));
-                    send_sequence(0x0117, 16);
+                    send_sequence(0x0117, 16,true);
                     break;
                     
                 case CMD_SEND_OFF:
                     ESP_LOGI(TAG_HW, "Sending OFF sequences...");
-                    send_sequence(0xAC17, 16);
+                    send_sequence(0xAC17, 16,false);
                     vTaskDelay(pdMS_TO_TICKS(INTER_MSG_DELAY_OFF_1_MS));
-                    send_sequence(0x000123, 24);
+                    send_sequence(0x000123, 24, true);
                     vTaskDelay(pdMS_TO_TICKS(INTER_MSG_DELAY_OFF_2_MS));
-                    send_sequence(0x00A, 16);
-                    vTaskDelay(pdMS_TO_TICKS(INTER_MSG_DELAY_OFF_3_MS));
-                    send_sequence(0x0023, 16);
+                   /*
+                   send_sequence(0x00A0, 16,true);
+                   vTaskDelay(pdMS_TO_TICKS(INTER_MSG_DELAY_OFF_3_MS));
+                   send_sequence(0x0023, 16,true);
+                   */
                     break;
                 case  CMD_NO_SEND:
                 break;
