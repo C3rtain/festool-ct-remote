@@ -9,6 +9,11 @@ The ESP32 listens for [BTHome v2](https://bthome.io/) advertisements and transla
 | [Shelly BLU Button](https://www.shelly.com/) | single click | toggle vacuum on/off |
 | [makita-remote-battery](https://github.com/C3rtain/makita-remote-vac-control) sensor | tool on / tool off | vacuum on / vacuum off |
 
+| Shelly BLU Button on the hose | ESP32-C3 in the vacuum's module bay |
+|---|---|
+| <img src="docs/switch.jpg" alt="Shelly BLU Button in a 3D-printed holder on the Festool suction hose" width="380"> | <img src="hardware/build_in_module.jpg" alt="ESP32-C3 installed in the CT-F I/M module bay of the vacuum, with labels" width="500"> |
+| Press the button at the end of the hose to switch the vacuum on or off. | The ESP32-C3 sits where the original Festool CT-F I/M module would go and drives the vacuum's data line. |
+
 > **Getting started:** see [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) for hardware, build, flash and configuration steps.
 >
 > **Hardware:** wiring diagram and bill of materials are in [hardware/README.md](hardware/README.md).
