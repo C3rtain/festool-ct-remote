@@ -10,7 +10,7 @@ This guide takes you from a fresh clone to a vacuum that reacts to a Shelly BLU 
 - 4-channel bidirectional logic level converter 3.3 V ↔ 5 V (BSS138 based)
 - Festool CT vacuum with a port for the CT-F I/M remote module
 - USB power supply (5 V) built into the vacuum to power the ESP32 (see [Power supply](#power-supply))
-- Shelly BLU Button (BTHome, **encryption disabled**) and/or the makita-remote-battery sensor
+- [Shelly BLU Button Tough 1](https://www.shelly.com/de/products/shelly-blu-button-tough-1-zb-black) (BTHome, **encryption disabled**) and/or the makita-remote-battery sensor
 - Optional but recommended: a logic analyzer plus [PulseView](https://sigrok.org/wiki/PulseView) to check the signal
 
 **Software**, one of:

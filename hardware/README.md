@@ -12,13 +12,28 @@ How the ESP32-C3 is connected to the Festool vacuum.
 
 ## Bill of materials
 
-| Qty | Part | Notes |
-|---|---|---|
-| 1 | Espressif **ESP32-C3-DevKitC-02** (ESP32-C3-WROOM-02) | other ESP32-C3 boards work as well, adapt the pins |
-| 1 | **4-channel bidirectional logic level converter**, 3.3 V ↔ 5 V, BSS138 based (e.g. RCELI, compatible with SparkFun BOB-12009) | only one channel is used |
-| 1 | **5 V USB power supply**, built into the vacuum, plus USB cable | powers the ESP32, see [Power supply](#power-supply) |
-| 1 | connector/cable to the Festool CT-F I/M module port | drawn as a generic connector in the Fritzing sketch |
-| – | jumper wires | |
+| Qty | Part | Where to buy | Notes |
+|---|---|---|---|
+| 1 | **Shelly BLU Button Tough 1** | [shelly.com](https://www.shelly.com/de/products/shelly-blu-button-tough-1-zb-black) | BLE button on the hose, BTHome encryption disabled |
+| 1 | **ESP32-C3 board**, ESP32-C3-DevKitC-02 compatible (ESP32-C3-WROOM-02) | [Amazon](https://amzn.eu/d/0hftlJyJ) (pack of 2) | other ESP32-C3 boards work as well, adapt the pins |
+| 1 | **4-channel bidirectional logic level converter**, 3.3 V ↔ 5 V, BSS138 based (compatible with SparkFun BOB-12009) | [Amazon](https://amzn.eu/d/0gj0lflX) (pack of 10) | only one channel is used |
+| 1 | **5 V USB power supply**, built into the vacuum, plus USB cable | – | powers the ESP32, see [Power supply](#power-supply) |
+| 1 | connector/cable to the Festool CT-F I/M module port | – | drawn as a generic connector in the Fritzing sketch |
+| – | jumper wires, 3D-printed housing for the ESP32 and holder for the button | – | |
+
+### Cost estimate
+
+Prices as of November 2026; they change over time.
+
+| Part | Pack price | Pack size | Cost per build |
+|---|---:|---:|---:|
+| Shelly BLU Button Tough 1 | 15.00 € | 1 | 15.00 € |
+| ESP32-C3 board | 8.00 € | 2 | 4.00 € |
+| Logic level converter | 6.00 € | 10 | 0.60 € |
+| **Total** | **29.00 €** | | **19.60 €** |
+
+- **Cost per build** counts only the parts used; **pack price** is what you pay up front, because the ESP32 boards and level converters only come in multi-packs. The spare ESP32-C3 board can be used for the [makita-remote-battery](https://github.com/C3rtain/makita-remote-vac-control) sensor.
+- Not included: USB power supply and cable, connector, wires and 3D-printing filament (usually already at hand).
 
 ## Wiring
 

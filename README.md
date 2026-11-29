@@ -6,7 +6,7 @@ The ESP32 listens for [BTHome v2](https://bthome.io/) advertisements and transla
 
 | Source | Event | Action |
 |---|---|---|
-| [Shelly BLU Button](https://www.shelly.com/) | single click | toggle vacuum on/off |
+| [Shelly BLU Button Tough 1](https://www.shelly.com/de/products/shelly-blu-button-tough-1-zb-black) | single click | toggle vacuum on/off |
 | [makita-remote-battery](https://github.com/C3rtain/makita-remote-vac-control) sensor | tool on / tool off | vacuum on / vacuum off |
 
 | Shelly BLU Button on the hose | ESP32-C3 in the vacuum's module bay |
